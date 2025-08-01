@@ -13,6 +13,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
+    private val charBuffer = StringBuilder()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -23,29 +25,53 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        val editText = findViewById<EditText>(R.id.barcodeInput)
+//        val editText = findViewById<EditText>(R.id.barcodeInput)
+//
+//        editText.setOnEditorActionListener { v, actionId, event ->
+//            val isEnter = actionId == EditorInfo.IME_ACTION_DONE ||
+//                    (event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
+//
+//            if (isEnter) {
+//                val scannedValue = editText.text.toString().trim()
+//                Log.d("BARCODE", "Scanned: $scannedValue")
+//                Toast.makeText(this, "Scanned: $scannedValue", Toast.LENGTH_SHORT).show()
+//
+//                val tv = findViewById<TextView>(R.id.textView)
+//                tv.text = scannedValue
+//
+//                // Optional: Clear for next scan
+//                editText.text.clear()
+//
+//                // TODO: Use the scanned barcode as needed
+//                true
+//            } else {
+//                false
+//            }
+//        }
+    }
 
-        editText.setOnEditorActionListener { v, actionId, event ->
-            val isEnter = actionId == EditorInfo.IME_ACTION_DONE ||
-                    (event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
 
-            if (isEnter) {
-                val scannedValue = editText.text.toString().trim()
-                Log.d("BARCODE", "Scanned: $scannedValue")
-                Toast.makeText(this, "Scanned: $scannedValue", Toast.LENGTH_SHORT).show()
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            val c = event.unicodeChar.toChar()
+            if (!c.isISOControl()) {
+                charBuffer.append(c)
+            }
+
+            if (event.keyCode == KeyEvent.KEYCODE_ENTER) {
+                val scanned = charBuffer.toString().trim()
+                charBuffer.clear()
+
+                Log.d("BARCODE", "Scanned: $scanned")
+                Toast.makeText(this, "Scanned: $scanned", Toast.LENGTH_SHORT).show()
 
                 val tv = findViewById<TextView>(R.id.textView)
-                tv.text = scannedValue
-
-                // Optional: Clear for next scan
-                editText.text.clear()
-
-                // TODO: Use the scanned barcode as needed
-                true
-            } else {
-                false
+                tv.text = "Scanned: $scanned"
+                // TODO: Handle scanned barcode here
             }
         }
-
+        return super.dispatchKeyEvent(event)
     }
+
+
 }
